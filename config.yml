@@ -5,15 +5,15 @@ site_tagline: "Free, open-source link-in-bio pages that search engines can actua
 # so the GitHub Pages copy keeps working under /tapvio/.
 # The official host is built with TAPVIO_SITE_URL set to that host; it then
 # self-canonicalizes and ignores canonical_site_url.
-site_url: "https://mafzalkalwardev.github.io/tapvio"
+site_url: "https://www.samsonhu.com"
 # Address search engines should treat as the product. Used for canonical, og:url,
 # JSON-LD url/@id, the sitemap, robots and llms.txt. No trailing slash.
 canonical_site_url: "https://tapvio.induswebagency.com"
 custom_domain: ""
-owner_name: "INDUS Web Agency"
-owner_url: "https://induswebagency.com"
+owner_name: "Samson Hu"
+owner_url: "https://www.samsonhu.com"
 # GitHub repo (owner/name): used for "Create your page" and pull-request links.
-repo: "mafzalkalwardev/tapvio"
+repo: "wagthesam/tapvio"
 branch: "main"
 default_theme: "resume"
 lang: "en"
