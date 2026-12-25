@@ -9,6 +9,7 @@ site_url: "https://samsonhu.com"
 # JSON-LD url/@id, the sitemap, robots and llms.txt. No trailing slash.
 canonical_site_url: "https://samsonhu.com"
 custom_domain: "samsonhu.com"
+homepage_redirect: "/samspotting/"
 owner_name: "Samson Hu"
 owner_url: "https://www.samsonhu.com"
 # GitHub repo (owner/name): used for "Create your page" and pull-request links.

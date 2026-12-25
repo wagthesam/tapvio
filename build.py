@@ -494,6 +494,9 @@ def resolve_origins(cfg: dict) -> tuple[str, str]:
 # ---------------------------------------------------------------- build
 def build(cfg: dict, profiles: list[dict], og_images: bool = True) -> None:
     site_url, canon = resolve_origins(cfg)
+    homepage_redirect = str(cfg.get("homepage_redirect") or "").strip()
+    if homepage_redirect and (not homepage_redirect.startswith("/") or homepage_redirect.startswith("//")):
+        raise ValueError("homepage_redirect must be a site-relative path starting with a single slash")
     cfg["repo_url"] = f"https://github.com/{cfg['repo']}"
     public_host = canon.split("://", 1)[-1]
 
@@ -529,7 +532,9 @@ def build(cfg: dict, profiles: list[dict], og_images: bool = True) -> None:
     logo = (STATIC / "brand" / "tapvio-logo.svg").read_text(encoding="utf-8")
     logo = logo.replace('role="img" aria-label="Tapvio"', 'aria-hidden="true" focusable="false"', 1)
     common = {"cfg": cfg, "year": dt.date.today().year, "themes": THEMES, "theme_fonts": theme_fonts, "logo_svg": logo}
-    sitemap = [{"loc": f"{canon}/{p}", "lastmod": today, "images": []} for p in ("", "create/", "guide/", "tapvio-vs-linktree/")]
+    sitemap_paths = ("create/", "guide/", "tapvio-vs-linktree/") if homepage_redirect else (
+        "", "create/", "guide/", "tapvio-vs-linktree/")
+    sitemap = [{"loc": f"{canon}/{p}", "lastmod": today, "images": []} for p in sitemap_paths]
 
     def render_profile(p: dict, out: Path, rel: str, noindex: bool = False):
         # rel is a path such as "username/" or "demo/". public_url is the address
@@ -586,8 +591,12 @@ def build(cfg: dict, profiles: list[dict], og_images: bool = True) -> None:
         "repo": cfg["repo"], "branch": cfg.get("branch", "main"), "site_url": canon, "limits": LIMITS,
     }
     builder_json = json.dumps(builder_data).replace("</", "<\\/")
+    homepage = ("redirect.html", {
+        "page_url": f"{canon}{homepage_redirect}",
+        "redirect_url": f"{canon}{homepage_redirect}",
+    }) if homepage_redirect else ("index.html", {"profiles": ordered, "page_url": canon + "/"})
     pages = {
-        "index.html": ("index.html", {"profiles": ordered, "page_url": canon + "/"}),
+        "index.html": homepage,
         "404.html": ("404.html", {"page_url": canon + "/404.html"}),
         "create/index.html": ("create.html", {"page_url": canon + "/create/", "builder": builder_json}),
         "guide/index.html": ("guide.html", {"page_url": canon + "/guide/", **render_guide()}),
