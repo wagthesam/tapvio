@@ -495,8 +495,14 @@ def resolve_origins(cfg: dict) -> tuple[str, str]:
 def build(cfg: dict, profiles: list[dict], og_images: bool = True) -> None:
     site_url, canon = resolve_origins(cfg)
     homepage_redirect = str(cfg.get("homepage_redirect") or "").strip()
+    homepage_profile = str(cfg.get("homepage_profile") or "").strip()
     if homepage_redirect and (not homepage_redirect.startswith("/") or homepage_redirect.startswith("//")):
         raise ValueError("homepage_redirect must be a site-relative path starting with a single slash")
+    if homepage_redirect and homepage_profile:
+        raise ValueError("homepage_redirect and homepage_profile cannot both be configured")
+    home_profile = next((p for p in profiles if p["username"] == homepage_profile), None)
+    if homepage_profile and home_profile is None:
+        raise ValueError(f"homepage_profile does not match a published profile: {homepage_profile}")
     cfg["repo_url"] = f"https://github.com/{cfg['repo']}"
     public_host = canon.split("://", 1)[-1]
 
@@ -536,10 +542,11 @@ def build(cfg: dict, profiles: list[dict], og_images: bool = True) -> None:
         "", "create/", "guide/", "tapvio-vs-linktree/")
     sitemap = [{"loc": f"{canon}/{p}", "lastmod": today, "images": []} for p in sitemap_paths]
 
-    def render_profile(p: dict, out: Path, rel: str, noindex: bool = False):
+    def render_profile(p: dict, out: Path, rel: str, noindex: bool = False,
+                       canonical_url: str | None = None):
         # rel is a path such as "username/" or "demo/". public_url is the address
         # search engines should index; asset_url is where this build serves files.
-        public_url = f"{canon}/{rel}"
+        public_url = canonical_url or f"{canon}/{rel}"
         asset_url = f"{site_url}/{rel}"
         avatar_url = f"{site_url}/{p['avatar']}" if p["avatar"].startswith("avatars/") else p["avatar"]
         p["cover_url"] = f"{site_url}/{p['cover']}" if p["cover"].startswith("avatars/") else p["cover"]
@@ -572,9 +579,12 @@ def build(cfg: dict, profiles: list[dict], og_images: bool = True) -> None:
 
     for p in profiles:
         p["modified"] = last_modified(PROFILES / f"{p['username']}.yml")
-        render_profile(p, DIST / p["username"], f"{p['username']}/")
-        sitemap.append({"loc": p["page_url"], "lastmod": p["modified"],
-                        "images": [publicize(i) for i in (p["og_url"], p["avatar_url"]) if i.startswith("http")]})
+        is_home_profile = p is home_profile
+        render_profile(p, DIST / p["username"], f"{p['username']}/",
+                       canonical_url=f"{canon}/" if is_home_profile else None)
+        if not is_home_profile:
+            sitemap.append({"loc": p["page_url"], "lastmod": p["modified"],
+                            "images": [publicize(i) for i in (p["og_url"], p["avatar_url"]) if i.startswith("http")]})
 
     demo_path = PROFILES / "_demo.yml"
     demo = None
@@ -591,12 +601,7 @@ def build(cfg: dict, profiles: list[dict], og_images: bool = True) -> None:
         "repo": cfg["repo"], "branch": cfg.get("branch", "main"), "site_url": canon, "limits": LIMITS,
     }
     builder_json = json.dumps(builder_data).replace("</", "<\\/")
-    homepage = ("redirect.html", {
-        "page_url": f"{canon}{homepage_redirect}",
-        "redirect_url": f"{canon}{homepage_redirect}",
-    }) if homepage_redirect else ("index.html", {"profiles": ordered, "page_url": canon + "/"})
     pages = {
-        "index.html": homepage,
         "404.html": ("404.html", {"page_url": canon + "/404.html"}),
         "create/index.html": ("create.html", {"page_url": canon + "/create/", "builder": builder_json}),
         "guide/index.html": ("guide.html", {"page_url": canon + "/guide/", **render_guide()}),
@@ -604,9 +609,21 @@ def build(cfg: dict, profiles: list[dict], og_images: bool = True) -> None:
         "preview/index.html": ("preview.html", {"page_url": canon + "/preview/", "builder": builder_json,
                                                 "base_css": (STATIC / "profile" / "base.css").read_text(encoding="utf-8")}),
     }
+    if not home_profile:
+        homepage = ("redirect.html", {
+            "page_url": f"{canon}{homepage_redirect}",
+            "redirect_url": f"{canon}{homepage_redirect}",
+        }) if homepage_redirect else ("index.html", {"profiles": ordered, "page_url": canon + "/"})
+        pages["index.html"] = homepage
     for target, (tpl, ctx) in pages.items():
         (DIST / target).parent.mkdir(parents=True, exist_ok=True)
         (DIST / target).write_text(env.get_template(tpl).render(**common, css=site_css, **ctx), encoding="utf-8")
+
+    if home_profile:
+        render_profile(home_profile, DIST, "", canonical_url=canon + "/")
+        sitemap.append({"loc": home_profile["page_url"], "lastmod": home_profile["modified"],
+                        "images": [publicize(i) for i in (home_profile["og_url"], home_profile["avatar_url"])
+                                   if i.startswith("http")]})
 
     (DIST / "sitemap.xml").write_text(env.get_template("sitemap.xml").render(urls=sitemap), encoding="utf-8")
     (DIST / "feed.xml").write_text(env.get_template("feed.xml").render(
