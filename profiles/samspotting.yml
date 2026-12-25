@@ -2,7 +2,7 @@
 username: samspotting
 name: "Samson Hu"
 headline: "Software Engineer"
-bio: "Backend engineer with experience in information retrieval, data infrastructure, and analytics"
+bio: "Backend engineer with experience in information retrieval, data infrastructure, and analytics. "
 location: "San Francisco"
 job_title: "Software Engineer"
 avatar: "https://github.com/wagthesam.png"
@@ -11,6 +11,11 @@ style:
   theme: tiles
   mode: auto
 
+socials:
+  - { label: "Instagram", url: "https://www.instagram.com/samson.hu_/" }
+  - { label: "LinkedIn", url: "http://www.linkedin.com/in/samsonhu" }
+  - { label: "Email", url: "mailto:shanzhen.hu@gmail.com" }
+  
 sections:
   - title: "Personal Writing"
     links:
