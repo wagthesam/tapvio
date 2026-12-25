@@ -1,0 +1,21 @@
+# Made with the https://tapvio.induswebagency.com/create/ builder
+username: samspotting
+name: "Samson Hu"
+headline: "Software Engineer"
+bio: "Backend engineer with experience in information retrieval, data infrastructure, and analytics"
+location: "San Francisco"
+job_title: "Software Engineer"
+avatar: "https://github.com/wagthesam.png"
+
+style:
+  theme: tiles
+  mode: auto
+
+sections:
+  - title: "Personal Writing"
+    links:
+      - { title: "Samson Racing", url: "https://substack.com/@samsonhu", description: "Writing about becoming a motorcycle racer", featured: true }
+      - { title: "The Year I Lost Everything", url: "https://writing.samsonhu.com/the-year-i-lost-everything/", description: "Sharing my experience with Sleep Apnea", featured: true }
+  - title: "Work Writing"
+    links:
+      - { title: "Debugging the One-in-a-Million Failure: Migrating Pinterest’s Search Infrastructure to Kubernetes", url: "https://medium.com/pinterest-engineering/debugging-the-one-in-a-million-failure-migrating-pinterests-search-infrastructure-to-kubernetes-bef9af9dabf4", description: "Overcomming a technical challenge migrating our search service to Kubernetes", featured: true }
