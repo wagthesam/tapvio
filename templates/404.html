@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | {{ page.name }}</title>
+<meta name="robots" content="noindex">
+{# replace() keeps the missing address out of the history, so Back works. #}
+<script>location.replace({{ page.url | tojson }});</script>
+<noscript><meta http-equiv="refresh" content="0; url={{ page.url }}"></noscript>
+</head>
+<body>
+<p>Page not found. Going to <a href="{{ page.url }}">{{ page.name }}</a>.</p>
+</body>
+</html>

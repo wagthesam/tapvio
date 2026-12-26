@@ -1,0 +1,126 @@
+{% macro icon(url, label, own='') %}
+<img class="icon{{ ' icon-own' if own }}" src="{{ own or 'https://icons.duckduckgo.com/ip3/' ~ (url | domain) ~ '.ico' }}" alt="" data-fallback="{{ label[0] }}" width="18" height="18" loading="lazy">
+{%- endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.name }}, {{ page.headline }}</title>
+<meta name="description" content="{{ page.bio }}">
+<link rel="canonical" href="{{ page.url }}">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{ page.name }}, {{ page.headline }}">
+<meta property="og:description" content="{{ page.bio }}">
+<meta property="og:url" content="{{ page.url }}">
+<meta property="og:image" content="{{ page.url }}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap&amp;family=Figtree:wght@400;600;700;800">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": page.url,
+  "dateModified": updated,
+  "mainEntity": {
+    "@type": "Person",
+    "name": page.name,
+    "url": page.url,
+    "description": page.bio,
+    "image": page.avatar,
+    "jobTitle": page.headline,
+    "sameAs": page.socials | map(attribute="url") | list,
+  },
+} | tojson }}
+</script>
+<script>
+// Show a letter when an icon or the photo can't load.
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (img.tagName !== 'IMG') return;
+  const letter = document.createElement('span');
+  letter.className = img.className + ' letter';
+  letter.setAttribute('aria-hidden', 'true');
+  letter.textContent = img.dataset.fallback;
+  img.replaceWith(letter);
+}, true);
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to links</a>
+<div class="page">
+  <header>
+    <img class="avatar" src="{{ page.avatar }}" alt="{{ page.name }}" data-fallback="{{ page.name[0] }}" width="96" height="96">
+    <h1>{{ page.name }}</h1>
+    <p class="headline">{{ page.headline }}</p>
+    <p class="location">{{ page.location }}</p>
+    <p class="bio">{{ page.bio }}</p>
+    <ul class="socials" aria-label="Profiles">
+      {% for s in page.socials %}
+      <li><a href="{{ s.url }}" rel="me noopener" target="_blank">{{ icon(s.url, s.label) }}{{ s.label }}</a></li>
+      {% endfor %}
+      <li id="email" hidden><a href="#email">Email</a></li>
+    </ul>
+    <div class="actions">
+      <a class="button primary" id="save" href="/contact.vcf" download="{{ page.name | lower | replace(' ', '-') }}.vcf">Save contact</a>
+      <button type="button" class="button" id="share" hidden>Share</button>
+    </div>
+  </header>
+
+  <main id="main">
+    {% for section in page.sections %}
+    <section>
+      <h2>{{ section.title }}</h2>
+      <ul class="links">
+        {% for l in section.links %}
+        <li><a href="{{ l.url }}" rel="noopener" target="_blank">
+          {{ icon(l.url, l.title, l.icon | default('')) }}
+          <span class="title">{{ l.title }}<span class="description">{{ l.description }}</span></span>
+          <span class="domain">{{ l.url | domain }}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </main>
+
+  <footer>Updated <time datetime="{{ updated }}">{{ updated }}</time></footer>
+</div>
+<script>
+// The email address is only put together when someone uses a link that needs it, so bots reading the page don't get it.
+const emailItem = document.getElementById('email'), emailLink = emailItem.querySelector('a');
+const save = document.getElementById('save');
+let revealed = false;
+function reveal() {
+  if (revealed) return;
+  revealed = true;
+  const email = [...atob({{ page.email_code | tojson }})].reverse().join('');
+  emailLink.href = 'mailto:' + email;
+  const card = {{ card | tojson }}.replace('END:VCARD', 'EMAIL;TYPE=INTERNET:' + email + '\r\nEND:VCARD');
+  save.href = URL.createObjectURL(new Blob([card], { type: 'text/vcard' }));
+}
+for (const link of [emailLink, save])
+  for (const type of ['pointerover', 'pointerdown', 'focus', 'click']) link.addEventListener(type, reveal);
+emailItem.hidden = false;
+
+const share = document.getElementById('share');
+share.hidden = false;
+share.addEventListener('click', async () => {
+  const url = {{ page.url | tojson }};
+  try {
+    if (navigator.share) return await navigator.share({ title: document.title, url });
+    await navigator.clipboard.writeText(url);
+    share.textContent = 'Link copied';
+    setTimeout(() => share.textContent = 'Share', 1800);
+  } catch (e) {}
+});
+</script>
+</body>
+</html>

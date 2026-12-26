@@ -1,0 +1,11 @@
+{% autoescape false %}
+BEGIN:VCARD
+VERSION:3.0
+FN:{{ page.name }}
+N:{{ page.name.split()[-1] }};{{ page.name.split()[0] }};;;
+TITLE:{{ page.headline }}
+ADR;TYPE=WORK:;;;{{ page.location }};;;
+URL:{{ page.url }}
+PHOTO;VALUE=URI:{{ page.avatar }}
+END:VCARD
+{% endautoescape %}

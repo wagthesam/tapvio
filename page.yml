@@ -1,0 +1,31 @@
+# Everything shown on the page.
+name: "Samson Hu"
+headline: "Software Engineer"
+location: "San Francisco"
+bio: "Backend engineer at Pinterest working on search, with experience in information retrieval, data infrastructure, and analytics. Outside work, I race motorcycles and write about it."
+url: "https://www.samsonhu.com/"
+avatar: "https://github.com/wagthesam.png"
+# Email address, scrambled so bots can't read it. The README says how to change it.
+email_code: "bW9jLnVobm9zbWFzQG9sbGVo"
+
+socials:
+  - { label: "Instagram", url: "https://www.instagram.com/samson.hu_/" }
+  - { label: "LinkedIn", url: "http://www.linkedin.com/in/samsonhu" }
+
+# Each link can set an icon from static/. Without one, the website's own icon is shown.
+sections:
+  - title: "Personal Writing"
+    links:
+      - title: "Samson Racing"
+        url: "https://substack.com/@samsonhu"
+        description: "Writing about becoming a motorcycle racer"
+        icon: "/samson-racing-s.png"
+      - title: "My Blog"
+        url: "https://writing.samsonhu.com/"
+        description: "Sharing lessons from my personal life"
+        icon: "/blog-s.svg"
+  - title: "Work Writing"
+    links:
+      - title: "Debugging the One-in-a-Million Failure: Migrating Pinterest’s Search Infrastructure to Kubernetes"
+        url: "https://medium.com/pinterest-engineering/debugging-the-one-in-a-million-failure-migrating-pinterests-search-infrastructure-to-kubernetes-bef9af9dabf4"
+        description: "Overcomming a technical challenge migrating our search service to Kubernetes"
