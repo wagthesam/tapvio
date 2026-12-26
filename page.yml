@@ -28,4 +28,4 @@ sections:
     links:
       - title: "Debugging the One-in-a-Million Failure: Migrating Pinterest’s Search Infrastructure to Kubernetes"
         url: "https://medium.com/pinterest-engineering/debugging-the-one-in-a-million-failure-migrating-pinterests-search-infrastructure-to-kubernetes-bef9af9dabf4"
-        description: "Overcomming a technical challenge migrating our search service to Kubernetes"
+        description: "Overcoming a technical challenge migrating our search service to Kubernetes"
